@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f8f86">
+<title>肩袖康复 · 居家跟练</title>
+<style>
+  :root{
+    --teal:#0f8f86; --teal-dark:#0b6f69; --teal-deep:#084f4b;
+    --teal-light:#e6f5f3; --teal-soft:#f0faf8;
+    --bg:#f3f7f6; --card:#ffffff;
+    --ink:#12312f; --muted:#6b8582; --faint:#9bb0ad;
+    --line:#e2ecea;
+    --coral:#e26d5a; --amber:#e0a83c; --green:#2fa58c;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:#e9f1ef; color:var(--ink); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;}
+  #app{
+    position:relative; max-width:480px; min-height:100vh; margin:0 auto;
+    background:var(--bg); box-shadow:0 0 40px rgba(10,60,55,.08);
+    padding-bottom:96px;
+  }
+  .page{padding:calc(14px + env(safe-area-inset-top)) 18px 20px; animation:fadeup .28s ease both;}
+  @keyframes fadeup{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  @keyframes fade{from{opacity:0;} to{opacity:1;}}
+  @keyframes up{from{transform:translateY(40px); opacity:.6;} to{transform:none; opacity:1;}}
+
+  /* ===== 顶部 ===== */
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-logo{
+    width:40px; height:40px; border-radius:13px; display:grid; place-items:center;
+    background:linear-gradient(140deg,#0f8f86,#44c4b3); color:#fff;
+    box-shadow:0 6px 14px rgba(15,143,134,.28);
+  }
+  .brand-title{font-size:17px; font-weight:700; letter-spacing:.3px;}
+  .brand-sub{font-size:11px; color:var(--muted); margin-top:-2px;}
+  .icon-btn{
+    width:38px; height:38px; border-radius:12px; border:1px solid var(--line);
+    background:#fff; color:var(--teal-dark); display:grid; place-items:center; cursor:pointer;
+  }
+  .icon-btn:active{transform:scale(.96);}
+
+  /* ===== Hero ===== */
+  .hero{
+    position:relative; overflow:hidden; border-radius:22px; padding:18px 18px 16px;
+    color:#fff; background:linear-gradient(135deg,#0b7d74 0%,#12a595 55%,#4fc7b6 100%);
+    box-shadow:0 12px 26px rgba(15,143,134,.24);
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .hero::after{
+    content:''; position:absolute; right:-46px; top:-56px; width:170px; height:170px;
+    border-radius:50%; background:rgba(255,255,255,.10);
+  }
+  .hero::before{
+    content:''; position:absolute; right:34px; bottom:-70px; width:120px; height:120px;
+    border-radius:50%; background:rgba(255,255,255,.08);
+  }
+  .hero-left{position:relative; z-index:1; min-width:0;}
+  .hero-chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600;
+    background:rgba(255,255,255,.18); padding:4px 10px; border-radius:999px;
+    cursor:pointer; border:0; color:#fff;
+  }
+  .hero-chip .dot{width:6px; height:6px; border-radius:50%; background:#bff5ea;}
+  .hero-phase{font-size:22px; font-weight:800; margin:10px 0 2px; letter-spacing:.5px;}
+  .hero-desc{font-size:12px; opacity:.86; line-height:1.5;}
+  .hero-week{font-size:11.5px; opacity:.78; margin-top:8px;}
+  .ring-wrap{position:relative; z-index:1; flex:0 0 auto; width:92px; height:92px;}
+  .ring-wrap svg{display:block; transform:rotate(-90deg);}
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    line-height:1.15;
+  }
+  .ring-num{font-size:21px; font-weight:800;}
+  .ring-label{font-size:10px; opacity:.82;}
+
+  /* ===== 区块 ===== */
+  .section{margin-top:20px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px;}
+  .section-title{font-size:15.5px; font-weight:700;}
+  .section-meta{font-size:12px; color:var(--muted);}
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:14px;
+    box-shadow:0 4px 16px rgba(18,49,47,.05); border:1px solid rgba(226,236,234,.8);
+  }
+
+  /* ===== 训练卡 ===== */
+  .ex-list{display:flex; flex-direction:column; gap:10px;}
+  .ex-card{
+    display:flex; align-items:center; gap:12px; background:#fff; border-radius:16px;
+    padding:13px 14px; border:1px solid rgba(226,236,234,.9);
+    box-shadow:0 4px 14px rgba(18,49,47,.045); cursor:pointer; transition:transform .15s, opacity .2s;
+  }
+  .ex-card:active{transform:scale(.985);}
+  .ex-idx{
+    width:34px; height:34px; flex:0 0 auto; border-radius:11px; display:grid; place-items:center;
+    background:var(--teal-light); color:var(--teal-dark); font-weight:700; font-size:13px;
+  }
+  .ex-main{flex:1; min-width:0;}
+  .ex-name{font-size:15px; font-weight:650; color:var(--ink); display:flex; align-items:center; gap:6px;}
+  .ex-dose{font-size:12px; color:var(--muted); margin-top:2px;}
+  .ex-tag{
+    font-size:10px; font-weight:600; padding:1px 7px; border-radius:6px;
+    background:var(--teal-soft); color:var(--teal-dark); white-space:nowrap;
+  }
+  .ex-check{
+    width:30px; height:30px; flex:0 0 auto; border-radius:50%; border:2px solid #cfe0dd;
+    background:#fff; display:grid; place-items:center; cursor:pointer; color:transparent;
+    transition:all .18s; padding:0;
+  }
+  .ex-card.done{opacity:.62;}
+  .ex-card.done .ex-name{color:var(--muted);}
+  .ex-card.done .ex-check{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .checkmark{width:16px; height:16px;}
+
+  /* ===== 反应记录 ===== */
+  .pain-row{display:flex; align-items:center; gap:12px; margin-top:4px;}
+  .pain-val{
+    width:44px; height:44px; border-radius:14px; flex:0 0 auto; display:grid; place-items:center;
+    font-weight:800; font-size:18px; background:var(--teal-light); color:var(--teal-dark);
+  }
+  .pain-val.mid{background:#fff4df; color:#b47813;}
+  .pain-val.high{background:#fde9e6; color:#c0442f;}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; flex:1; height:8px; border-radius:99px;
+    background:linear-gradient(90deg,#bfe6e0,#f3d38e 60%,#ef9a86); outline:none; margin:0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:24px; height:24px; border-radius:50%; background:#fff;
+    border:3px solid var(--teal); box-shadow:0 2px 6px rgba(0,0,0,.18); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px; height:22px; border-radius:50%; background:#fff; border:3px solid var(--teal);
+    box-shadow:0 2px 6px rgba(0,0,0,.18); cursor:pointer;
+  }
+  .pain-scale{display:flex; justify-content:space-between; font-size:10.5px; color:var(--faint); margin-top:4px; padding:0 56px 0 56px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .chip{
+    border:1px solid var(--line); background:#fff; color:var(--muted); font-size:12.5px;
+    padding:7px 13px; border-radius:999px; cursor:pointer; transition:all .15s;
+  }
+  .chip.on{background:var(--teal); border-color:var(--teal); color:#fff; font-weight:600;}
+  .note-input{
+    width:100%; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+    font-size:13px; font-family:inherit; color:var(--ink); background:#fbfdfd; outline:none;
+  }
+  .note-input:focus{border-color:#9fd6cf; background:#fff;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border:0; border-radius:12px; padding:11px 18px; font-size:14px; font-weight:650;
+    background:var(--teal); color:#fff; cursor:pointer;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.ghost{background:var(--teal-light); color:var(--teal-dark);}
+  .btn.full{width:100%;}
+  .btn.small{padding:8px 14px; font-size:13px;}
+  .warn-box{
+    margin-top:12px; background:#fff3ef; border:1px solid #f9d3cb; color:#9c3c2b;
+    border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.55;
+  }
+
+  /* ===== 底部导航 ===== */
+  .tabbar{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width:480px;
+    display:grid; grid-template-columns:repeat(5,1fr);
+    background:rgba(255,255,255,.96); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    z-index:30;
+  }
+  .tab{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    background:none; border:0; color:var(--faint); font-size:10.5px; cursor:pointer; padding:4px 0;
+  }
+  .tab svg{width:22px; height:22px;}
+  .tab.active{color:var(--teal-dark); font-weight:700;}
+  .tab.active svg{color:var(--teal);}
+
+  /* ===== 通用页头 ===== */
+  .page-title{font-size:22px; font-weight:800; margin:0;}
+  .page-sub{font-size:12.5px; color:var(--muted); margin-top:4px;}
+  .filter-row{display:flex; gap:8px; margin:16px 0 12px; overflow-x:auto; padding-bottom:2px;}
+  .filter-row::-webkit-scrollbar{display:none;}
+
+  /* ===== 动作库 ===== */
+  .lib-card{display:flex; gap:12px; align-items:flex-start;}
+  .lib-icon{
+    width:42px; height:42px; flex:0 0 auto; border-radius:13px; display:grid; place-items:center;
+    background:var(--teal-light); color:var(--teal-dark); font-weight:800; font-size:13px;
+  }
+  .lib-body{flex:1; min-width:0;}
+  .lib-name{font-size:15.5px; font-weight:700;}
+  .lib-purpose{font-size:12px; color:var(--muted); margin-top:3px; line-height:1.5;}
+  .lib-foot{display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .badge{
+    font-size:10.5px; font-weight:600; padding:2px 8px; border-radius:6px;
+    background:var(--teal-soft); color:var(--teal-dark);
+  }
+  .badge.rec{background:#eef4ff; color:#3f62c4;}
+  .badge.str{background:#fff3e6; color:#b16a16;}
+  .lib-arrow{color:#c3d3d0; font-size:18px; align-self:center;}
+
+  /* ===== 记录 ===== */
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .stat{background:#fff; border-radius:16px; padding:14px 10px; text-align:center; border:1px solid rgba(226,236,234,.9);}
+  .stat-num{font-size:24px; font-weight:800; color:var(--teal-dark); line-height:1.2;}
+  .stat-label{font-size:11px; color:var(--muted); margin-top:3px;}
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .cal-title{font-size:14px; font-weight:700;}
+  .cal-nav{display:flex; gap:6px;}
+  .cal-nav button{
+    width:30px; height:30px; border-radius:9px; border:1px solid var(--line); background:#fff;
+    color:var(--teal-dark); cursor:pointer; font-size:14px;
+  }
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px 0; text-align:center;}
+  .cal-wd{font-size:10.5px; color:var(--faint); padding:4px 0;}
+  .cal-day{
+    position:relative; height:36px; display:flex; align-items:center; justify-content:center;
+    font-size:12.5px; color:var(--ink); border-radius:10px;
+  }
+  .cal-day.empty{visibility:hidden;}
+  .cal-day.today{background:var(--teal-light); font-weight:800; color:var(--teal-dark);}
+  .cal-day .dot{
+    position:absolute; bottom:4px; left:50%; transform:translateX(-50%);
+    width:5px; height:5px; border-radius:50%; background:var(--teal);
+  }
+  .chart{display:flex; align-items:flex-end; gap:8px; height:110px; margin-top:10px;}
+  .chart-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%; justify-content:flex-end;}
+  .chart-bar{
+    width:100%; max-width:26px; border-radius:6px 6px 4px 4px; background:linear-gradient(180deg,#54c9b8,#0f8f86);
+    min-height:4px; transition:height .3s;
+  }
+  .chart-bar.mid{background:linear-gradient(180deg,#f3cd83,#e0a83c);}
+  .chart-bar.high{background:linear-gradient(180deg,#f3a08f,#e26d5a);}
+  .chart-bar.none{background:#e6eeec;}
+  .chart-val{font-size:10px; color:var(--muted);}
+  .chart-label{font-size:10px; color:var(--faint);}
+  .log-item{display:flex; gap:12px; padding:12px 0; border-bottom:1px dashed var(--line);}
+  .log-item:last-child{border-bottom:0; padding-bottom:2px;}
+  .log-date{flex:0 0 52px; font-size:11.5px; color:var(--muted); line-height:1.35;}
+  .log-date b{display:block; font-size:15px; color:var(--ink);}
+  .log-body{flex:1; min-width:0;}
+  .log-title{font-size:13px; font-weight:650;}
+  .log-meta{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .empty{text-align:center; color:var(--faint); font-size:12.5px; padding:26px 0;}
+
+  /* ===== 宣教 ===== */
+  .edu-card{margin-bottom:12px;}
+  .edu-card h3{font-size:14.5px; margin:0 0 8px; color:var(--teal-deep); display:flex; align-items:center; gap:7px;}
+  .edu-card h3 .bar{width:4px; height:15px; border-radius:3px; background:var(--teal);}
+  .edu-card ul{margin:0; padding-left:17px; font-size:12.8px; color:#3c5b58; line-height:1.75;}
+  .edu-card li{margin-bottom:3px;}
+  .phase-mini{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px dashed var(--line); font-size:12.5px;}
+  .phase-mini:last-child{border-bottom:0;}
+  .phase-mini .pm-name{font-weight:700; color:var(--teal-dark); flex:0 0 92px;}
+  .phase-mini .pm-desc{color:#3c5b58; line-height:1.6;}
+  .disclaimer{font-size:11.5px; color:var(--muted); background:#eef5f3; border-radius:12px; padding:11px 13px; line-height:1.65; margin-top:6px;}
+
+  /* ===== 弹层 ===== */
+  .overlay{
+    position:fixed; inset:0; background:rgba(8,34,31,.46); z-index:50;
+    display:flex; align-items:flex-end; justify-content:center; animation:fade .18s ease;
+  }
+  .sheet{
+    width:100%; max-width:480px; max-height:88vh; overflow-y:auto; background:#fff;
+    border-radius:24px 24px 0 0; padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+    animation:up .26s cubic-bezier(.2,.8,.2,1);
+  }
+  .sheet-handle{width:38px; height:4px; border-radius:99px; background:#d8e5e2; margin:2px auto 14px;}
+  .sheet-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+  .sheet-title{font-size:19px; font-weight:800;}
+  .sheet-sub{font-size:12px; color:var(--muted); margin-top:4px;}
+  .sheet-close{
+    width:32px; height:32px; border-radius:10px; border:0; background:#f1f6f5; color:var(--muted);
+    font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto;
+  }
+  .detail-block{margin-top:16px;}
+  .detail-block h4{font-size:13px; color:var(--teal-dark); margin:0 0 7px; display:flex; align-items:center; gap:6px;}
+  .detail-block ol,.detail-block ul{margin:0; padding-left:18px; font-size:13px; line-height:1.75; color:#3c5b58;}
+  .detail-block li{margin-bottom:3px;}
+  .detail-dosage{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--teal-soft); border-radius:14px; padding:12px 14px; margin-top:14px;
+  }
+  .detail-dosage .d-main{font-size:14px; font-weight:700; color:var(--teal-dark);}
+  .detail-dosage .d-sub{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .detail-actions{display:flex; gap:10px; margin-top:18px;}
+  .detail-actions .btn{flex:1;}
+
+  /* ===== 计时器 ===== */
+  .timer-layer{
+    position:fixed; inset:0; z-index:60; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; color:#fff; text-align:center;
+    background:linear-gradient(160deg,#0a4f4b 0%,#0d766f 45%,#15a596 100%);
+    padding:24px;
+  }
+  .timer-top{position:absolute; top:calc(18px + env(safe-area-inset-top)); left:0; right:0; padding:0 22px; display:flex; justify-content:space-between; align-items:center;}
+  .timer-top .t-close{
+    border:0; background:rgba(255,255,255,.16); color:#fff; border-radius:10px; padding:7px 12px;
+    font-size:13px; cursor:pointer;
+  }
+  .timer-ex{font-size:20px; font-weight:800; margin-bottom:4px; padding:0 12px;}
+  .timer-sets{font-size:12px; opacity:.8; margin-bottom:18px;}
+  .timer-ring{position:relative; width:250px; height:250px;}
+  .timer-ring svg{transform:rotate(-90deg); display:block;}
+  .timer-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .timer-num{font-size:56px; font-weight:800; letter-spacing:1px; line-height:1; font-variant-numeric:tabular-nums;}
+  .timer-unit{font-size:12px; opacity:.75; margin-top:6px;}
+  .timer-btns{display:flex; gap:12px; margin-top:26px;}
+  .timer-btns button{
+    min-width:96px; border:0; border-radius:14px; padding:12px 18px; font-size:14px; font-weight:650;
+    background:rgba(255,255,255,.16); color:#fff; cursor:pointer;
+  }
+  .timer-btns button.primary{background:#fff; color:var(--teal-deep);}
+  .timer-btns button:active{transform:scale(.96);}
+  .timer-tip{position:absolute; bottom:calc(26px + env(safe-area-inset-bottom)); left:16px; right:16px; font-size:11.5px; opacity:.6;}
+
+  /* ===== toast ===== */
+  .toast{
+    position:fixed; left:50%; bottom:104px; transform:translate(-50%, 10px); z-index:80;
+    background:rgba(12,48,45,.92); color:#fff; font-size:13px; padding:10px 18px; border-radius:12px;
+    opacity:0; pointer-events:none; transition:all .25s; max-width:86vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0);}
+
+  /* ===== 设置 ===== */
+  .phase-opt{
+    display:flex; align-items:center; gap:12px; padding:12px; border:1.5px solid var(--line);
+    border-radius:14px; margin-bottom:10px; cursor:pointer; background:#fff;
+  }
+  .phase-opt.on{border-color:var(--teal); background:var(--teal-soft);}
+  .phase-opt .po-name{font-size:14px; font-weight:700;}
+  .phase-opt .po-desc{font-size:11.5px; color:var(--muted); margin-top:2px;}
+  .phase-opt .po-radio{
+    width:20px; height:20px; border-radius:50%; border:2px solid #cbdedb; flex:0 0 auto; display:grid; place-items:center;
+  }
+  .phase-opt.on .po-radio{border-color:var(--teal);}
+  .phase-opt.on .po-radio::after{content:''; width:10px; height:10px; border-radius:50%; background:var(--teal);}
+  .danger-link{background:none; border:0; color:var(--coral); font-size:12.5px; cursor:pointer; padding:8px 0;}
+  .settings-row{display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px dashed var(--line); font-size:13px;}
+  .settings-row:last-child{border-bottom:0;}
+  .settings-row input[type=date]{
+    border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-family:inherit; font-size:12.5px; color:var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="view"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<div id="sheetRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   肩袖损伤居家跟练 · 单文件 H5
+   数据仅保存在本机浏览器 localStorage，不上传任何服务器
+   ========================================================= */
+const KEY = 'shoulderRehab.v1';
+const TODAY = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+
+/* ---------- 动作库 ---------- */
+const EXERCISES = [
+  {
+    id:'pendulum', name:'钟摆运动', en:"Codman's pendulum", phase:'acute', mode:'time', duration:60,
+    sets:3, dose:'60 秒 × 3 组', target:'肩关节周围软组织',
+    purpose:'在肩部不主动用力的前提下，借重力与身体带动，轻柔维持肩关节活动、促进局部循环。',
+    steps:[
+      '健侧手扶桌沿或椅背，身体前倾约 45°。',
+      '患侧手臂自然下垂、完全放松，像绳子一样垂着。',
+      '用身体的轻轻晃动带动手臂，做前后、左右及小范围画圈摆动，幅度由小到大。'
+    ],
+    tips:['肩部保持放松，不要耸肩；手臂不主动发力。','以不引起明显疼痛为度，圈不要大。','每天可做 3–4 次，每次 1–2 分钟。'],
+    cautions:['疼痛超过 3/10 或出现放射痛、麻木时，减小幅度或暂停。','急性期若疼痛剧烈，先只做无痛范围的小幅摆动。']
+  },
+  {
+    id:'shrug', name:'耸肩放松', en:'Shoulder shrug', phase:'acute', mode:'reps',
+    sets:2, reps:'10 次', dose:'10 次 × 2 组', target:'上斜方肌、肩胛带',
+    purpose:'放松肩颈周围肌群，减轻保护性紧张，帮助恢复肩胛带自然位置。',
+    steps:[
+      '坐位或站立，脊柱自然伸直，双肩放松。',
+      '双肩缓慢向上耸起，靠近耳朵，保持 2 秒。',
+      '缓慢放下，完全放松后再做下一次。'
+    ],
+    tips:['动作慢，不屏气；耸起时不要转头。','感受肩颈放松，不要用力过猛。'],
+    cautions:['颈部不适或头晕时减小幅度或暂停。']
+  },
+  {
+    id:'retraction', name:'肩胛后缩', en:'Scapular retraction', phase:'acute', mode:'reps',
+    sets:2, reps:'10 次', hold:5, dose:'10 次 × 2 组（每次保持 5 秒）', target:'菱形肌、中下斜方肌',
+    purpose:'激活肩胛稳定肌群，改善圆肩与肩胛前倾，为后续抬臂打基础。',
+    steps:[
+      '坐直或站直，双肩自然下沉。',
+      '双肩向后、向下夹紧，像把两侧肩胛骨往裤兜里放。',
+      '保持 5 秒，感受背部中间发力，再缓慢放松。'
+    ],
+    tips:['不要低头、挺肚子或耸肩。','用手肘轻轻向后带动也可以。'],
+    cautions:['只在无痛范围内做；背部刺痛时放松幅度。']
+  },
+  {
+    id:'isoER', name:'等长外旋', en:'Isometric external rotation', phase:'acute', mode:'reps',
+    sets:2, reps:'10 次', hold:5, dose:'10 次 × 2 组（每次保持 5 秒）', target:'冈下肌、小圆肌',
+    purpose:'在不引起关节活动的情况下温和激活肩袖外旋肌群，减轻疼痛、维持肌力。',
+    steps:[
+      '站立，患侧肘关节屈曲 90°，上臂贴紧体侧。',
+      '手背抵住墙面或门框。',
+      '向外侧轻轻用力推，但手臂不产生移动，保持 5 秒后放松。'
+    ],
+    tips:['肘始终贴着身体，不要离开体侧。','力度约三到四成即可，不追求最大用力。'],
+    cautions:['疼痛明显时先不做，或把力度降到不痛。','不要用身体旋转代偿。']
+  },
+  {
+    id:'isoIR', name:'等长内旋', en:'Isometric internal rotation', phase:'acute', mode:'reps',
+    sets:2, reps:'10 次', hold:5, dose:'10 次 × 2 组（每次保持 5 秒）', target:'肩胛下肌',
+    purpose:'温和激活肩袖内旋肌群，维持前侧稳定，同样不产生关节活动。',
+    steps:[
+      '站立，患侧肘屈曲 90°，上臂贴紧体侧。',
+      '手掌抵住墙面或门框。',
+      '向内侧轻轻推，手臂保持不动，保持 5 秒后放松。'
+    ],
+    tips:['肘不离体侧，手腕保持中立。','呼吸自然，不要憋气。'],
+    cautions:['疼痛明显时先不做或降低力度。']
+  },
+  {
+    id:'wallFlex', name:'爬墙前屈', en:'Wall walk flexion', phase:'recovery', mode:'reps',
+    sets:2, reps:'10 次', dose:'10 次 × 2 组', target:'肩前屈活动度',
+    purpose:'借助墙面减少重力负荷，在可控范围内逐步恢复肩关节前屈上举活动度。',
+    steps:[
+      '面对墙站立，与墙保持约一臂距离。',
+      '患侧手指扶墙，沿墙面缓慢向上爬。',
+      '到达轻微牵拉感或轻微疼痛（≤3/10）时停住，保持 5 秒，再缓慢退回。'
+    ],
+    tips:['不要耸肩、弯腰或踮脚代偿。','每天可做 2–3 次，循序渐进，不追求高度。','以“轻微牵拉”为准，不是越痛越好。'],
+    cautions:['疼痛加重时退回一点，不要强拉。','出现手臂麻木、放射痛时停止。']
+  },
+  {
+    id:'wallAbd', name:'爬墙外展', en:'Wall walk abduction', phase:'recovery', mode:'reps',
+    sets:2, reps:'10 次', dose:'10 次 × 2 组', target:'肩外展活动度',
+    purpose:'在墙面支撑下逐步恢复肩关节外展活动度，改善穿衣、梳头等日常动作。',
+    steps:[
+      '患侧肩膀靠墙站立，身体保持正直。',
+      '患侧手掌贴墙，沿墙面缓慢向上滑。',
+      '到轻微牵拉或轻微疼痛时停住，保持 5 秒，再缓慢下放。'
+    ],
+    tips:['身体不要歪斜或耸肩。','幅度小、次数多，比一次拉到底更安全。'],
+    cautions:['疼痛明显或卡住时不要强推。']
+  },
+  {
+    id:'towelIR', name:'毛巾背后拉伸', en:'Towel internal rotation stretch', phase:'recovery', mode:'reps',
+    sets:2, reps:'10 次', hold:12, dose:'10 次 × 2 组（每次保持 10–15 秒）', target:'肩内旋活动度',
+    purpose:'温和牵伸肩后侧与内旋受限结构，改善背后摸背、系扣等动作。',
+    steps:[
+      '站立或坐位，身体正直。',
+      '患侧手放在背后，健侧手从肩上方向后握住毛巾一端，患侧手握住另一端。',
+      '健侧手轻轻向上拉毛巾，患侧手放松，出现轻微牵拉感时保持 10–15 秒。'
+    ],
+    tips:['用健侧手控制力度，缓慢进行。','不要猛拉、不要憋气。'],
+    cautions:['疼痛明显或肩前侧卡住时不要强拉。','急性期不做此动作。']
+  },
+  {
+    id:'bandER', name:'弹力带肩外旋', en:'Band external rotation', phase:'strength', mode:'reps',
+    sets:3, reps:'12–15 次', dose:'12–15 次 × 2–3 组', target:'冈下肌、小圆肌',
+    purpose:'在可控阻力下强化肩袖外旋肌群，提高肩关节动态稳定与日常功能。',
+    steps:[
+      '弹力带固定在与肘同高处，患侧手握住另一端。',
+      '患侧肘屈曲 90°，上臂贴紧体侧。',
+      '前臂向外侧拉开，感受肩后外侧发力，再缓慢控制回到起点。'
+    ],
+    tips:['肘不离开体侧，用肩发力而不是手腕。','回程要慢，控制 2 秒。','先从最轻阻力开始，动作标准比阻力大重要。'],
+    cautions:['选择轻阻力；疼痛超过 3/10 时减小阻力或减量。','出现耸肩、身体后仰代偿时停止。']
+  },
+  {
+    id:'bandIR', name:'弹力带肩内旋', en:'Band internal rotation', phase:'strength', mode:'reps',
+    sets:3, reps:'12–15 次', dose:'12–15 次 × 2–3 组', target:'肩胛下肌',
+    purpose:'强化肩袖内旋肌群，改善推、拉及日常用力的稳定性。',
+    steps:[
+      '弹力带固定在与肘同高处，患侧手握住另一端。',
+      '患侧肘屈曲 90°，上臂贴紧体侧。',
+      '前臂向身体内侧拉，缓慢回到起点。'
+    ],
+    tips:['肘贴住身体，不借躯干转动。','控制回程，不要被弹力带拽回去。'],
+    cautions:['轻阻力起步；疼痛加重时减量。']
+  },
+  {
+    id:'bandRow', name:'弹力带划船', en:'Band row', phase:'strength', mode:'reps',
+    sets:3, reps:'12–15 次', dose:'12–15 次 × 2–3 组', target:'肩胛后缩肌群、背阔肌',
+    purpose:'强化肩胛稳定与背部肌群，改善抬臂与提物时的肩胛控制。',
+    steps:[
+      '弹力带固定在胸前高度，双手各握一端，手臂伸直。',
+      '双肘向后、向身体两侧拉，肩胛骨向中间夹紧。',
+      '缓慢伸直手臂回到起点，保持躯干稳定。'
+    ],
+    tips:['不要耸肩，不要后仰借力。','拉到肩胛骨夹紧即可，不必追求手肘过身后。'],
+    cautions:['腰部不适时减小幅度或改为坐位。']
+  }
+];
+const EX_BY_ID = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+
+const PHASES = {
+  acute: {
+    key:'acute', name:'急性保护期', short:'急性期', range:'约 0–2 周', badge:'',
+    goal:'缓解疼痛、减少刺激，维持无痛范围内的活动',
+    order:['pendulum','shrug','retraction','isoER','isoIR'],
+    note:'疼痛明显时，优先做钟摆、耸肩与肩胛后缩；等长训练在疼痛允许下进行。'
+  },
+  recovery: {
+    key:'recovery', name:'活动恢复期', short:'恢复期', range:'约 2–6 周', badge:'rec',
+    goal:'逐步恢复肩关节活动度，温和激活肩袖肌群',
+    order:['wallFlex','wallAbd','towelIR','isoER','isoIR'],
+    note:'活动度练习以轻微牵拉为度，不追求“越痛越有效”。'
+  },
+  strength: {
+    key:'strength', name:'力量强化期', short:'强化期', range:'约 6 周以后', badge:'str',
+    goal:'强化肩袖与肩胛稳定肌群，恢复日常功能',
+    order:['bandER','bandIR','bandRow','wallFlex','towelIR'],
+    note:'力量训练从轻阻力开始，先保证动作标准，再逐步增加阻力。'
+  }
+};
+
+/* ---------- 状态 ---------- */
+let state = loadState();
+if (!state) {
+  state = { phase:'acute', startDate: TODAY(), logs:{} };
+  saveState();
+}
+if (!state.logs) state.logs = {};
+state.tab = state.tab || 'today';
+state.libFilter = state.libFilter || 'all';
+state.calMonth = state.calMonth || TODAY().slice(0,7);
+
+function loadState(){
+  try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
+  catch(e){ return null; }
+}
+function saveState(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){}
+}
+function getLog(date){
+  if (!state.logs[date]) state.logs[date] = { done:[], pain:null, response:null, note:'' };
+  return state.logs[date];
+}
+function hasDone(date){
+  const l = state.logs[date];
+  return !!(l && l.done && l.done.length);
+}
+function dayDiff(a, b){
+  const da = new Date(a + 'T00:00:00'), db = new Date(b + 'T00:00:00');
+  return Math.round((db - da) / 86400000);
+}
+function weekNumber(){
+  const d = Math.max(0, dayDiff(state.startDate, TODAY()));
+  return Math.floor(d / 7) + 1;
+}
+function streak(){
+  let d = new Date();
+  let count = 0;
+  let cursor = TODAY();
+  if (!hasDone(cursor)) {
+    // 今天还没练，从昨天开始算
+    const y = new Date(d.getTime() - 86400000);
+    cursor = y.getFullYear() + '-' + String(y.getMonth()+1).padStart(2,'0') + '-' + String(y.getDate()).padStart(2,'0');
+    if (!hasDone(cursor)) return 0;
+  }
+  while (hasDone(cursor)) {
+    count++;
+    const c = new Date(cursor + 'T00:00:00');
+    c.setDate(c.getDate() - 1);
+    cursor = c.getFullYear() + '-' + String(c.getMonth()+1).padStart(2,'0') + '-' + String(c.getDate()).padStart(2,'0');
+  }
+  return count;
+}
+function weekDoneCount(){
+  const now = new Date();
+  const day = (now.getDay() + 6) % 7; // 周一=0
+  const mon = new Date(now); mon.setDate(now.getDate() - day);
+  let count = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(mon); d.setDate(mon.getDate() + i);
+    const s = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (hasDone(s)) count++;
+  }
+  return count;
+}
+function totalDays(){
+  return Object.keys(state.logs).filter(k => hasDone(k)).length;
+}
+
+/* ---------- 工具 ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+function openSheet(html){
+  document.getElementById('sheetRoot').innerHTML =
+    '<div class="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet">' + html + '</div></div>';
+}
+function closeSheet(){ document.getElementById('sheetRoot').innerHTML = ''; }
+
+/* ---------- 图标 ---------- */
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+  record:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  edu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  check:'<svg class="checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.5 21h3"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg>'
+};
+
+/* =========================================================
+   页面：今日
+   ========================================================= */
+function renderToday(){
+  const phase = PHASES[state.phase];
+  const ids = phase.order;
+  const today = TODAY();
+  const log = state.logs[today] || { done:[], pain:null, response:null, note:'' };
+  const doneSet = new Set(log.done || []);
+  const doneCount = ids.filter(id => doneSet.has(id)).length;
+  const total = ids.length;
+  const pct = total ? doneCount / total : 0;
+  const C = 2 * Math.PI * 38;
+  const dash = C * (1 - pct);
+  const dateObj = new Date();
+  const dateText = (dateObj.getMonth() + 1) + ' 月 ' + dateObj.getDate() + ' 日 · 周' + '日一二三四五六'[dateObj.getDay()];
+
+  return `
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">${ICON.bell}</div>
+        <div>
+          <div class="brand-title">肩袖康复</div>
+          <div class="brand-sub">居家跟练 · 分阶段康复</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openSettings()" aria-label="设置">${ICON.gear}</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-left">
+        <button class="hero-chip" onclick="openSettings()"><span class="dot"></span>${esc(phase.name)} · ${esc(phase.range)}</button>
+        <div class="hero-phase">${esc(phase.name)}</div>
+        <div class="hero-desc">${esc(phase.goal)}</div>
+        <div class="hero-week">康复第 ${weekNumber()} 周 · ${dateText}</div>
+      </div>
+      <div class="ring-wrap">
+        <svg width="92" height="92" viewBox="0 0 92 92">
+          <circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="7"/>
+          <circle cx="46" cy="46" r="38" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"
+            stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num">${doneCount}/${total}</div>
+          <div class="ring-label">今日完成</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">今日训练</div>
+        <div class="section-meta">已练 ${streak()} 天 · 本周 ${weekDoneCount()} 天</div>
+      </div>
+      <div class="ex-list">
+        ${ids.map((id, i) => {
+          const ex = EX_BY_ID[id];
+          const done = doneSet.has(id);
+          return `
+          <div class="ex-card ${done ? 'done' : ''}" onclick="openDetail('${ex.id}')">
+            <div class="ex-idx">${String(i + 1).padStart(2, '0')}</div>
+            <div class="ex-main">
+              <div class="ex-name">${esc(ex.name)} <span class="ex-tag">${esc(ex.target)}</span></div>
+              <div class="ex-dose">${esc(ex.dose)}</div>
+            </div>
+            <button class="ex-check" aria-label="标记完成" onclick="event.stopPropagation();toggleDone('${ex.id}')">${ICON.check}</button>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="section-meta" style="margin-top:10px; line-height:1.6;">${esc(phase.note)}</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">训练反应记录</div>
+        <div class="section-meta">每天记一次</div>
+      </div>
+      <div class="card">
+        <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">训练后疼痛程度（0 无痛 · 10 最痛）</div>
+        <div class="pain-row">
+          <div class="pain-val ${log.pain >= 7 ? 'high' : log.pain >= 4 ? 'mid' : ''}" id="painVal">${log.pain == null ? '–' : log.pain}</div>
+          <input type="range" min="0" max="10" step="1" value="${log.pain == null ? 3 : log.pain}" id="painRange" oninput="onPainInput(this.value)" aria-label="疼痛评分">
+        </div>
+        <div class="pain-scale"><span>无痛</span><span>轻度</span><span>中度</span><span>重度</span><span>最痛</span></div>
+        <div class="chips">
+          ${['轻松','适中','吃力','疼痛加重'].map(r => `<button class="chip ${log.response === r ? 'on' : ''}" onclick="setResponse('${r}')">${r}</button>`).join('')}
+        </div>
+        ${log.pain >= 7 || log.response === '疼痛加重' ? `<div class="warn-box">疼痛较重或训练后加重：今天先停止加量，以休息和轻柔活动为主；若休息后仍不缓解，或夜间痛、静息痛加重，请及时咨询医生或治疗师。</div>` : ''}
+        <input class="note-input" id="noteInput" placeholder="补充备注：哪里不舒服、做了什么动作…" value="${esc(log.note || '')}" onchange="saveNote(this.value, '${today}')">
+        <button class="btn full" style="margin-top:12px;" onclick="saveReaction()">保存今日记录</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 今日交互 ---------- */
+function toggleDone(id){
+  const log = getLog(TODAY());
+  const i = log.done.indexOf(id);
+  if (i >= 0) log.done.splice(i, 1); else log.done.push(id);
+  saveState();
+  render();
+}
+function onPainInput(v){
+  v = Number(v);
+  const log = getLog(TODAY());
+  log.pain = v;
+  const el = document.getElementById('painVal');
+  el.textContent = v;
+  el.className = 'pain-val' + (v >= 7 ? ' high' : v >= 4 ? ' mid' : '');
+  saveState();
+}
+function setResponse(r){
+  const log = getLog(TODAY());
+  log.response = r;
+  saveState();
+  render();
+}
+function saveNote(v, date){
+  getLog(date).note = v;
+  saveState();
+}
+function saveReaction(){
+  saveState();
+  showToast('今日记录已保存');
+  render();
+}
+
+/* =========================================================
+   页面：动作库
+   ========================================================= */
+function renderLibrary(){
+  const filters = [
+    {k:'all', label:'全部'},
+    {k:'acute', label:'急性期'},
+    {k:'recovery', label:'恢复期'},
+    {k:'strength', label:'强化期'}
+  ];
+  const list = EXERCISES.filter(e => state.libFilter === 'all' || e.phase === state.libFilter);
+  return `
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">动作库</h1>
+        <div class="page-sub">共 ${EXERCISES.length} 个肩袖居家康复动作 · 点击查看要点</div>
+      </div>
+    </div>
+    <div class="filter-row">
+      ${filters.map(f => `<button class="chip ${state.libFilter === f.k ? 'on' : ''}" onclick="setLibFilter('${f.k}')">${f.label}</button>`).join('')}
+    </div>
+    <div class="ex-list">
+      ${list.map(ex => {
+        const ph = PHASES[ex.phase];
+        return `
+        <div class="card lib-card" onclick="openDetail('${ex.id}')" style="cursor:pointer;">
+          <div class="lib-icon">${esc(ex.name.slice(0, 2))}</div>
+          <div class="lib-body">
+            <div class="lib-name">${esc(ex.name)}</div>
+            <div class="lib-purpose">${esc(ex.purpose)}</div>
+            <div class="lib-foot">
+              <span class="badge ${ph.badge}">${esc(ph.short)}</span>
+              <span class="badge">${esc(ex.dose)}</span>
+            </div>
+          </div>
+          <div class="lib-arrow">›</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function setLibFilter(k){ state.libFilter = k; saveState(); render(); }
+
+/* =========================================================
+   页面：记录
+   ========================================================= */
+function renderRecords(){
+  const ym = state.calMonth;
+  const [y, m] = ym.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const startWd = first.getDay(); // 0=周日
+  const today = TODAY();
+  const cells = [];
+  for (let i = 0; i < startWd; i++) cells.push('<div class="cal-day empty"></div>');
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const cls = 'cal-day' + (ds === today ? ' today' : '');
+    cells.push(`<div class="${cls}">${d}${hasDone(ds) ? '<span class="dot"></span>' : ''}</div>`);
+  }
+  while (cells.length % 7 !== 0) cells.push('<div class="cal-day empty"></div>');
+
+  // 最近 7 天疼痛
+  const chart = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = new Date(); dt.setDate(dt.getDate() - i);
+    const ds = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+    const l = state.logs[ds];
+    const pain = (l && l.pain != null) ? l.pain : null;
+    chart.push({ ds, label: (dt.getMonth()+1) + '/' + dt.getDate(), pain });
+  }
+  const painClass = p => p == null ? 'none' : p >= 7 ? 'high' : p >= 4 ? 'mid' : '';
+  const maxH = 74;
+
+  const logs = Object.keys(state.logs)
+    .filter(k => hasDone(k) || state.logs[k].pain != null || state.logs[k].response || state.logs[k].note)
+    .sort((a, b) => b.localeCompare(a));
+
+  return `
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">训练记录</h1>
+        <div class="page-sub">坚持比强度更重要</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-num">${streak()}</div><div class="stat-label">连续打卡（天）</div></div>
+      <div class="stat"><div class="stat-num">${weekDoneCount()}</div><div class="stat-label">本周训练（天）</div></div>
+      <div class="stat"><div class="stat-num">${totalDays()}</div><div class="stat-label">累计训练（天）</div></div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="cal-head">
+          <div class="cal-title">${y} 年 ${m} 月</div>
+          <div class="cal-nav">
+            <button onclick="moveMonth(-1)" aria-label="上个月">‹</button>
+            <button onclick="moveMonth(1)" aria-label="下个月">›</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          ${['日','一','二','三','四','五','六'].map(w => `<div class="cal-wd">${w}</div>`).join('')}
+          ${cells.join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="cal-title">近 7 天疼痛评分</div>
+        <div class="chart">
+          ${chart.map(c => `
+            <div class="chart-col">
+              <div class="chart-val">${c.pain == null ? '' : c.pain}</div>
+              <div class="chart-bar ${painClass(c.pain)}" style="height:${c.pain == null ? 4 : Math.max(6, c.pain / 10 * maxH)}px;"></div>
+              <div class="chart-label">${c.label}</div>
+            </div>`).join('')}
+        </div>
+        <div style="font-size:11px; color:var(--faint); margin-top:8px; line-height:1.5;">评分来自“今日”页的训练反应记录；没有记录的日子留空。</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="section-title">训练日志</div>
+        <div class="section-meta">${logs.length} 条记录</div>
+      </div>
+      <div class="card">
+        ${logs.length ? logs.map(ds => {
+          const l = state.logs[ds];
+          const dateObj = new Date(ds + 'T00:00:00');
+          const md = (dateObj.getMonth()+1) + '/' + dateObj.getDate();
+          const doneN = (l.done || []).length;
+          const parts = [];
+          if (doneN) parts.push('完成 ' + doneN + ' 个动作');
+          if (l.pain != null) parts.push('疼痛 ' + l.pain + '/10');
+          if (l.response) parts.push(l.response);
+          return `
+            <div class="log-item">
+              <div class="log-date"><b>${md}</b>${ds.slice(0,4)}</div>
+              <div class="log-body">
+                <div class="log-title">${esc(PHASES[state.phase].short)} · 居家跟练</div>
+                <div class="log-meta">${esc(parts.join(' · ') || '已记录')}</div>
+                ${l.note ? `<div class="log-meta" style="margin-top:3px;">备注：${esc(l.note)}</div>` : ''}
+              </div>
+            </div>`;
+        }).join('') : '<div class="empty">还没有记录，去“今日”完成一次训练吧。</div>'}
+      </div>
+    </div>
+  </div>`;
+}
+function moveMonth(delta){
+  const [y, m] = state.calMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  state.calMonth = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+  saveState();
+  render();
+}
+
+/* =========================================================
+   页面：宣教
+   ========================================================= */
+function renderEducation(){
+  return `
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">康复宣教</h1>
+        <div class="page-sub">训练前后看一眼，安全比进度重要</div>
+      </div>
+    </div>
+
+    <div class="card edu-card">
+      <h3><span class="bar"></span>肩袖康复的三个阶段</h3>
+      ${Object.values(PHASES).map(p => `
+        <div class="phase-mini">
+          <div class="pm-name">${esc(p.name)}<br><span style="font-weight:400; color:var(--muted); font-size:11px;">${esc(p.range)}</span></div>
+          <div class="pm-desc">${esc(p.goal)}</div>
+        </div>`).join('')}
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px; line-height:1.6;">分期仅为居家跟练的参考框架，具体进度请以医生或治疗师的评估为准。</div>
+    </div>
+
+    <div class="card edu-card">
+      <h3><span class="bar"></span>疼痛管理原则</h3>
+      <ul>
+        <li>训练中疼痛不超过 3/10 且可耐受，可以继续；超过 3/10 或明显加重，应减小幅度/阻力或暂停。</li>
+        <li>训练后疼痛在 2 小时内缓解、次日不加重，说明强度合适。</li>
+        <li>若训练后疼痛持续超过 2 小时、次日更痛，或出现夜间痛、静息痛加重，应减量并咨询医生或治疗师。</li>
+        <li>不要追求“越痛越有效”，也不要长时间完全不动。</li>
+      </ul>
+    </div>
+
+    <div class="card edu-card">
+      <h3><span class="bar"></span>这些情况要及时就医</h3>
+      <ul>
+        <li>跌倒或外伤后肩部明显畸形、无法抬臂或剧烈疼痛。</li>
+        <li>肩部红、肿、发热，或伴有发热。</li>
+        <li>手臂麻木、无力进行性加重。</li>
+        <li>夜间痛进行性加重，影响睡眠。</li>
+        <li>规范保守治疗 6 周仍无明显改善。</li>
+      </ul>
+    </div>
+
+    <div class="card edu-card">
+      <h3><span class="bar"></span>日常保护</h3>
+      <ul>
+        <li>避免突然拉扯、提重物和长时间过顶作业。</li>
+        <li>睡觉时避免患侧受压，可在手臂下垫枕支撑。</li>
+        <li>急性期疼痛明显时，可冰敷 15–20 分钟，隔一层毛巾，避免冻伤。</li>
+        <li>动作要慢、幅度循序渐进，训练前可先做轻柔的摆动放松。</li>
+      </ul>
+    </div>
+
+    <div class="disclaimer">
+      本工具仅用于课程教学与康复参考，不替代医生或治疗师的临床评估与诊疗建议。训练前请确认自身情况适合居家锻炼；如有不适或症状加重，请及时线下就医。
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   底部导航
+   ========================================================= */
+const TABS = [
+  {k:'today', label:'今日', icon:'home'},
+  {k:'library', label:'动作库', icon:'book'},
+  {k:'records', label:'记录', icon:'record'},
+  {k:'education', label:'宣教', icon:'edu'},
+  {k:'me', label:'我的', icon:'user'}
+];
+function renderTabbar(){
+  document.getElementById('tabbar').innerHTML = TABS.map(t =>
+    `<button class="tab ${state.tab === t.k ? 'active' : ''}" onclick="setTab('${t.k}')">${ICON[t.icon]}<span>${t.label}</span></button>`
+  ).join('');
+}
+function setTab(k){ state.tab = k; saveState(); if (k !== 'library') state.libFilter = state.libFilter; render(); }
+
+/* =========================================================
+   页面：我的
+   ========================================================= */
+function renderMe(){
+  const phase = PHASES[state.phase];
+  return `
+  <div class="page">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">我的</h1>
+        <div class="page-sub">当前康复阶段与本地数据</div>
+      </div>
+    </div>
+
+    <div class="hero" style="padding:16px;">
+      <div class="hero-left">
+        <div class="hero-phase" style="font-size:19px;">${esc(phase.name)}</div>
+        <div class="hero-desc">${esc(phase.goal)}</div>
+        <div class="hero-week">康复第 ${weekNumber()} 周 · 开始于 ${esc(state.startDate)}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-title">康复阶段</div></div>
+      ${Object.values(PHASES).map(p => `
+        <div class="phase-opt ${state.phase === p.key ? 'on' : ''}" onclick="setPhase('${p.key}')">
+          <div class="po-radio"></div>
+          <div>
+            <div class="po-name">${esc(p.name)}</div>
+            <div class="po-desc">${esc(p.range)} · ${esc(p.goal)}</div>
+          </div>
+        </div>`).join('')}
+      <div style="font-size:11.5px; color:var(--muted); line-height:1.6; margin-top:4px;">阶段切换后“今日训练”会换成对应阶段动作。若不确定自己处于哪一期，请先问医生或治疗师。</div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-title">数据</div></div>
+      <div class="card">
+        <div class="settings-row">
+          <span>开始日期</span>
+          <input type="date" value="${esc(state.startDate)}" onchange="setStartDate(this.value)">
+        </div>
+        <div class="settings-row">
+          <span>累计训练</span><span>${totalDays()} 天</span>
+        </div>
+        <div class="settings-row">
+          <span>连续打卡</span><span>${streak()} 天</span>
+        </div>
+        <div class="settings-row">
+          <span>记录存储</span><span style="color:var(--muted); font-size:12px;">仅保存在本机浏览器</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card edu-card" style="margin-bottom:0;">
+        <h3><span class="bar"></span>使用说明</h3>
+        <ul>
+          <li>在“今日”按顺序完成训练，点右侧圆圈标记完成；计时类动作可点开开始倒计时。</li>
+          <li>每天训练后记录疼痛评分与训练反应。</li>
+          <li>内容参考肩袖损伤居家康复的通用原则，仅作教学与康复参考。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:18px;">
+      <button class="danger-link" onclick="resetData()">清空本机所有训练记录</button>
+    </div>
+  </div>`;
+}
+function setPhase(k){
+  if (!PHASES[k]) return;
+  state.phase = k;
+  saveState();
+  showToast('已切换到' + PHASES[k].name);
+  render();
+}
+function setStartDate(v){
+  if (!v) return;
+  state.startDate = v;
+  saveState();
+  render();
+}
+function resetData(){
+  if (!confirm('确定清空本机所有训练记录吗？此操作不可恢复。')) return;
+  state.logs = {};
+  saveState();
+  showToast('已清空训练记录');
+  render();
+}
+
+/* =========================================================
+   详情弹层
+   ========================================================= */
+function openDetail(id){
+  const ex = EX_BY_ID[id];
+  if (!ex) return;
+  const ph = PHASES[ex.phase];
+  const log = state.logs[TODAY()];
+  const done = !!(log && log.done && log.done.includes(id));
+  openSheet(`
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title">${esc(ex.name)}</div>
+        <div class="sheet-sub">${esc(ex.en)} · ${esc(ph.name)} · 目标：${esc(ex.target)}</div>
+      </div>
+      <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">×</button>
+    </div>
+    <div class="detail-dosage">
+      <div>
+        <div class="d-main">${esc(ex.dose)}</div>
+        <div class="d-sub">${esc(ex.purpose)}</div>
+      </div>
+    </div>
+    <div class="detail-block">
+      <h4>动作要领</h4>
+      <ol>${ex.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    </div>
+    <div class="detail-block">
+      <h4>要点提示</h4>
+      <ul>${ex.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-block">
+      <h4 style="color:#b05838;">注意事项</h4>
+      <ul>${ex.cautions.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    </div>
+    <div class="detail-actions">
+      ${ex.mode === 'time'
+        ? `<button class="btn" onclick="startTimer('${ex.id}')">开始计时</button>`
+        : `<button class="btn ghost" onclick="closeSheet()">关闭</button>`}
+      <button class="btn ${ex.mode === 'time' ? 'ghost' : ''}" onclick="closeSheet();toggleDone('${ex.id}')">${done ? '取消完成' : '标记完成'}</button>
+    </div>
+  `);
+}
+
+/* =========================================================
+   设置弹层
+   ========================================================= */
+function openSettings(){
+  openSheet(`
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title">设置</div>
+        <div class="sheet-sub">选择当前康复阶段</div>
+      </div>
+      <button class="sheet-close" onclick="closeSheet()" aria-label="关闭">×</button>
+    </div>
+    <div style="margin-top:14px;">
+      ${Object.values(PHASES).map(p => `
+        <div class="phase-opt ${state.phase === p.key ? 'on' : ''}" onclick="setPhase('${p.key}');closeSheet()">
+          <div class="po-radio"></div>
+          <div>
+            <div class="po-name">${esc(p.name)}</div>
+            <div class="po-desc">${esc(p.range)} · ${esc(p.goal)}</div>
+          </div>
+        </div>`).join('')}
+      <div style="font-size:11.5px; color:var(--muted); line-height:1.6;">阶段切换后，今日训练会换成该阶段的动作。请结合医生或治疗师的评估来选，不要凭感觉跳阶段。</div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn ghost" style="flex:1;" onclick="closeSheet()">关闭</button>
+        <button class="btn" style="flex:1;" onclick="closeSheet();showToast('已保存')">完成</button>
+      </div>
+    </div>
+  `);
+}
+
+/* =========================================================
+   计时器
+   ========================================================= */
+let timer = null;
+let timerTick = null;
+
+function startTimer(id){
+  const ex = EX_BY_ID[id];
+  if (!ex || ex.mode !== 'time' || !ex.duration) return;
+  closeSheet();
+  timer = { id, set:1, total:ex.sets, duration:ex.duration, remaining:ex.duration, running:true, endAt:Date.now() + ex.duration * 1000 };
+  renderTimer();
+  timerTick = setInterval(tickTimer, 200);
+  document.body.style.overflow = 'hidden';
+}
+function renderTimer(){
+  const ex = EX_BY_ID[timer.id];
+  const C = 2 * Math.PI * 108;
+  document.getElementById('sheetRoot').innerHTML = `
+    <div class="timer-layer">
+      <div class="timer-top">
+        <div style="font-size:13px; opacity:.85;">${esc(PHASES[ex.phase].short)} · 计时训练</div>
+        <button class="t-close" onclick="endTimer(true)">结束</button>
+      </div>
+      <div class="timer-ex">${esc(ex.name)}</div>
+      <div class="timer-sets" id="timerSets">第 ${timer.set} / ${timer.total} 组</div>
+      <div class="timer-ring">
+        <svg width="250" height="250" viewBox="0 0 250 250">
+          <circle cx="125" cy="125" r="108" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/>
+          <circle id="timerRing" cx="125" cy="125" r="108" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"
+            stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-num" id="timerNum">${fmtTime(timer.remaining)}</div>
+          <div class="timer-unit">${timer.running ? '计时中' : '已暂停'}</div>
+        </div>
+      </div>
+      <div class="timer-btns">
+        <button onclick="endTimer(true)">结束</button>
+        <button class="primary" id="timerBtn" onclick="toggleTimer()">${timer.running ? '暂停' : '继续'}</button>
+        <button onclick="skipSet()">跳一组</button>
+      </div>
+      <div class="timer-tip">保持自然呼吸，不要憋气；出现明显疼痛请立即停止。</div>
+    </div>`;
+  updateTimerUI();
+}
+function fmtTime(sec){ const s = Math.max(0, Math.ceil(sec)); return String(Math.floor(s / 60)).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0'); }
+function tickTimer(){
+  if (!timer || !timer.running) return;
+  timer.remaining = Math.max(0, (timer.endAt - Date.now()) / 1000);
+  updateTimerUI();
+  if (timer.remaining <= 0) {
+    timer.running = false;
+    clearInterval(timerTick); timerTick = null;
+    // 这一组完成
+    if (timer.set >= timer.total) {
+      finishTimer();
+    } else {
+      timer.set++;
+      timer.remaining = timer.duration;
+      updateTimerUI();
+      // 自动开始下一组
+      timer.running = true;
+      timer.endAt = Date.now() + timer.duration * 1000;
+      timerTick = setInterval(tickTimer, 200);
+      updateTimerUI();
+    }
+  }
+}
+function updateTimerUI(){
+  if (!timer) return;
+  const el = document.getElementById('timerNum');
+  if (!el) return;
+  el.textContent = fmtTime(timer.remaining);
+  const sets = document.getElementById('timerSets');
+  if (sets) sets.textContent = `第 ${timer.set} / ${timer.total} 组`;
+  const btn = document.getElementById('timerBtn');
+  if (btn) btn.textContent = timer.running ? '暂停' : '继续';
+  const ring = document.getElementById('timerRing');
+  if (ring) {
+    const C = 2 * Math.PI * 108;
+    const p = timer.duration ? timer.remaining / timer.duration : 0;
+    ring.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(1));
+  }
+}
+function toggleTimer(){
+  if (!timer) return;
+  if (timer.running) {
+    timer.running = false;
+    timer.remaining = Math.max(0, (timer.endAt - Date.now()) / 1000);
+    clearInterval(timerTick); timerTick = null;
+  } else {
+    timer.running = true;
+    timer.endAt = Date.now() + timer.remaining * 1000;
+    timerTick = setInterval(tickTimer, 200);
+  }
+  updateTimerUI();
+}
+function skipSet(){
+  if (!timer) return;
+  if (timer.set >= timer.total) { finishTimer(); return; }
+  timer.set++;
+  timer.remaining = timer.duration;
+  timer.running = true;
+  timer.endAt = Date.now() + timer.duration * 1000;
+  updateTimerUI();
+}
+function finishTimer(){
+  const id = timer.id;
+  const log = getLog(TODAY());
+  if (!log.done.includes(id)) log.done.push(id);
+  saveState();
+  clearInterval(timerTick); timerTick = null;
+  timer = null;
+  document.body.style.overflow = '';
+  document.getElementById('sheetRoot').innerHTML = '';
+  showToast('完成训练：' + EX_BY_ID[id].name);
+  render();
+}
+function endTimer(withToast){
+  if (timer) {
+    clearInterval(timerTick); timerTick = null;
+    timer = null;
+  }
+  document.body.style.overflow = '';
+  document.getElementById('sheetRoot').innerHTML = '';
+  if (withToast) showToast('已结束计时');
+  render();
+}
+
+/* =========================================================
+   渲染入口
+   ========================================================= */
+function render(){
+  const view = document.getElementById('view');
+  let html = '';
+  switch (state.tab) {
+    case 'today': html = renderToday(); break;
+    case 'library': html = renderLibrary(); break;
+    case 'records': html = renderRecords(); break;
+    case 'education': html = renderEducation(); break;
+    default: html = renderMe();
+  }
+  view.innerHTML = html;
+  renderTabbar();
+  // 若存在定时器则不覆盖（不同时）
+}
+
+/* 首次加载：支持 hash 直达 tab（便于演示/截图） */
+(function init(){
+  const h = (location.hash || '').replace('#', '');
+  if (['today','library','records','education','me'].includes(h)) state.tab = h;
+  const q = new URLSearchParams(location.search);
+  if (q.get('tab') && ['today','library','records','education','me'].includes(q.get('tab'))) state.tab = q.get('tab');
+  if (q.get('ex') && EX_BY_ID[q.get('ex')]) { state.tab = 'library'; state.ex = q.get('ex'); }
+  render();
+  if (q.get('ex') && EX_BY_ID[q.get('ex')]) openDetail(q.get('ex'));
+})();
+</script>
+</body>
+</html>
